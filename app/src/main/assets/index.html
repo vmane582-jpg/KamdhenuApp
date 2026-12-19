@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173d34"><meta name="description" content="Mining, quarry and transport daily accounts">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Kamdhenu Mining Manager</title>
+<style>
+:root{--g:#173d34;--bg:#f2f6f3;--card:#fff;--line:#dce6df;--muted:#68786f;--red:#a33b32;--blue:#2457a7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#17231d;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--g);color:#fff;padding:17px 16px 13px;position:sticky;top:0;z-index:5}header h1{font-size:19px;margin:0}header p{margin:3px 0 0;color:#d7e8de;font-size:11px;letter-spacing:.5px}
+nav{display:flex;overflow:auto;gap:6px;padding:9px;background:#fff;position:sticky;top:62px;z-index:4;border-bottom:1px solid var(--line)}
+nav button{border:0;border-radius:20px;background:#e8eee9;padding:9px 12px;white-space:nowrap;font-weight:650;color:#385146}nav button.active{background:var(--g);color:#fff}
+main{max-width:850px;margin:auto;padding:13px 12px 50px}.page{display:none}.page.active{display:block}
+h2{font-size:18px;margin:7px 2px 12px}.panel,.stat{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px;margin:10px 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat small{color:var(--muted)}.stat b{display:block;font-size:20px;margin-top:4px}
+label{display:block;font-size:12px;color:#53665b;margin:10px 0 5px;font-weight:650}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd8ce;border-radius:9px;background:#fff;color:#17231d;font:inherit}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.btn{border:0;border-radius:9px;background:var(--g);color:#fff;padding:11px 13px;font-weight:700;margin-top:10px;width:100%}.btn.light{background:#e6eee8;color:var(--g)}.btn.red{background:#fff0ef;color:var(--red)}
+.muted{color:var(--muted);font-size:12px}.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.record{border-bottom:1px solid var(--line);padding:10px 0}.record:last-child{border:0}.record b{display:block}.record small{color:var(--muted)}
+.notice{background:#fff8e6;border:1px solid #f2dfaa;padding:10px;border-radius:9px;font-size:12px;line-height:1.5}
+.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:12px}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+@media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}}
+</style></head>
+<body>
+<header><h1>KAMDHENU MINING & TRANSPORT MANAGER</h1><p>MINING · QUARRY · TRANSPORT DAILY ACCOUNTS</p></header>
+<nav id="nav">
+<button class="active" data-tab="home">Dashboard</button><button data-tab="trips">Trips</button><button data-tab="diesel">Diesel</button><button data-tab="payments">Payments</button><button data-tab="setup">Company / Vehicle</button><button data-tab="reports">Reports</button><button data-tab="backup">Backup</button>
+</nav>
+<main>
+<section id="home" class="page active">
+<h2>Business Dashboard</h2><div class="stats">
+<div class="stat"><small>Total Trips</small><b id="sTrips">0</b></div><div class="stat"><small>Total Brass</small><b id="sBrass">0</b></div><div class="stat"><small>Total Billing</small><b id="sBill">₹0</b></div><div class="stat"><small>Balance*</small><b id="sBalance">₹0</b></div></div>
+<div class="panel"><div class="row"><span>Diesel Cost</span><b id="sDiesel">₹0</b></div><div class="row"><span>Payment Received</span><b id="sPaid">₹0</b></div></div>
+<div class="grid"><button class="btn" onclick="go('trips')">＋ Daily Trip</button><button class="btn" onclick="go('diesel')">＋ Diesel Entry</button><button class="btn light" onclick="go('payments')">＋ Payment</button><button class="btn light" onclick="go('reports')">View Reports</button></div>
+<p class="notice">*यह प्रारंभिक Balance = कुल Billing − दर्ज Diesel − प्राप्त Payment है। Royalty इसमें शामिल नहीं है क्योंकि कंपनी खुद भरती है। Excavator/Drill का Diesel अगर साझा है तो उसे Common में दर्ज करें; Company-wise बकाया में Common Diesel अपने-आप नहीं बाँटा जाएगा।</p>
+<div class="panel"><b>Recent Entries</b><div id="recent"></div></div>
+</section>
+<section id="trips" class="page"><h2>Daily Trip Entry</h2><div class="panel formgrid">
+<div><label>Date</label><input id="tripDate" type="date"></div><div><label>Company / Crusher</label><select id="tripCompany"></select></div>
+<div><label>Vehicle Number</label><select id="tripVehicle"></select></div><div><label>Number of Trips</label><input id="tripCount" type="number" min="1" value="1"></div>
+<div><label>Brass per Trip</label><input id="tripBrass" type="number" min=".01" step=".01" value="7"></div><div><label>Rate per Brass (₹)</label><input id="tripRate" type="number" min=".01" step=".01" value="700"></div>
+<div><label>Total Brass</label><input id="tripBrassTotal" readonly></div><div><label>Trip Bill (₹)</label><input id="tripBill" readonly></div>
+</div><button class="btn" onclick="addTrip()">Save Trip Record</button><div class="panel"><b>Trip Records</b><div id="tripList"></div></div></section>
+<section id="diesel" class="page"><h2>Diesel Entry</h2><div class="panel formgrid">
+<div><label>Date</label><input id="dieselDate" type="date"></div><div><label>Diesel Category</label><select id="dieselType" onchange="toggleDieselVehicle()"><option>Hyva Diesel</option><option>Excavator Diesel</option><option>Drill Machine Diesel</option></select></div>
+<div id="dieselVehicleBox"><label>Hyva Vehicle Number</label><select id="dieselVehicle"></select></div><div><label>Company Allocation</label><select id="dieselCompany"></select><small class="muted">Common चुनें यदि मशीन कई कंपनियों के लिए काम करती है।</small></div>
+<div><label>Litres</label><input id="dieselLitres" type="number" min=".01" step=".01" value="100"></div><div><label>Rate per Litre (₹)</label><input id="dieselRate" type="number" min=".01" step=".01" value="90"></div>
+<div><label>Total Diesel Cost (₹)</label><input id="dieselTotal" readonly></div></div>
+<button class="btn" onclick="addDiesel()">Save Diesel Entry</button><div class="panel"><b>Diesel Records</b><div id="dieselList"></div></div></section>
+<section id="payments" class="page"><h2>Payment Received</h2><div class="panel formgrid">
+<div><label>Payment Date</label><input id="payDate" type="date"></div><div><label>Company</label><select id="payCompany"></select></div>
+<div><label>Amount Received (₹)</label><input id="payAmount" type="number" min=".01" step=".01"></div><div><label>Reference / Note</label><input id="payNote" placeholder="UTR / cash / cheque"></div></div>
+<button class="btn" onclick="addPayment()">Save Payment</button><div class="panel"><b>Payment Records</b><div id="paymentList"></div></div></section>
+<section id="setup" class="page"><h2>Company & Vehicle Setup</h2><div class="panel"><b>Add Company / Crusher</b><label>Company Name</label><input id="newCompany" placeholder="Company name"><button class="btn" onclick="addCompany()">Add Company</button><div id="companyList"></div></div>
+<div class="panel"><b>Add Vehicle</b><label>Vehicle Number</label><input id="newVehicle" placeholder="MH 00 AB 1234"><label>Capacity (Brass)</label><input id="newCapacity" type="number" step=".01" placeholder="e.g. 7"><button class="btn" onclick="addVehicle()">Add Vehicle</button><div id="vehicleList"></div></div></section>
+<section id="reports" class="page"><h2>Reports</h2><div class="panel formgrid"><div><label>From Date</label><input id="fromDate" type="date"></div><div><label>To Date</label><input id="toDate" type="date"></div><div><label>Company</label><select id="filterCompany"></select></div></div><button class="btn" onclick="renderReports()">Generate Report</button><div id="reportOut"></div><button class="btn light" onclick="exportCSV()">Download CSV (Excel)</button></section>
+<section id="backup" class="page"><h2>Backup & Restore</h2><div class="panel"><p>डेटा इसी मोबाइल और इसी browser में सेव रहता है। नियमित Backup डाउनलोड करें।</p><button class="btn" onclick="backup()">Download Full Backup</button><label>Restore JSON Backup</label><input id="restoreFile" type="file" accept=".json,application/json"><button class="btn light" onclick="restore()">Restore Backup</button><p class="notice">Restore करने पर वर्तमान डेटा replace होगा। पहले मौजूदा डेटा का backup लें।</p><button class="btn red" onclick="clearData()">Delete All Data</button></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id), KEY='kamdhenu_manager_v2', today=new Date().toISOString().slice(0,10);
+let db={companies:[],vehicles:[],trips:[],diesel:[],payments:[]};
+try{db=JSON.parse(localStorage.getItem(KEY))||db}catch(e){}
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function fmt(n){return '₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
+function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function go(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='reports')renderReports()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+['tripDate','dieselDate','payDate','fromDate','toDate'].forEach(id=>$(id).value=today);
+function fill(id,arr,first){let el=$(id),old=el.value;el.innerHTML=(first!==undefined?`<option value="">${safe(first)}</option>`:'')+arr.map(v=>`<option value="${safe(v)}">${safe(v)}</option>`).join('');if(arr.includes(old))el.value=old}
+function refreshSelects(){fill('tripCompany',db.companies,'Select company');fill('payCompany',db.companies,'Select company');fill('dieselCompany',db.companies,'Common / Not Allocated');fill('filterCompany',db.companies,'All companies');fill('tripVehicle',db.vehicles.map(v=>v.number),'Select vehicle');fill('dieselVehicle',db.vehicles.map(v=>v.number),'Select vehicle')}
+function totals(){let bill=db.trips.reduce((s,x)=>s+x.bill,0),diesel=db.diesel.reduce((s,x)=>s+x.amount,0),paid=db.payments.reduce((s,x)=>s+x.amount,0);return{bill,diesel,paid,brass:db.trips.reduce((s,x)=>s+x.brass,0),trips:db.trips.reduce((s,x)=>s+x.count,0),balance:bill-diesel-paid}}
+function record(title,desc,amount,del){return `<div class="record"><div class="row"><div><b>${safe(title)}</b><small>${safe(desc)}</small></div><div style="text-align:right"><b>${fmt(amount)}</b><br><button class="btn red" style="width:auto;padding:5px 8px;margin-top:5px" onclick="${del}">Delete</button></div></div></div>`}
+function renderAll(){refreshSelects();let t=totals();$('sTrips').textContent=t.trips;$('sBrass').textContent=t.brass.toFixed(2);$('sBill').textContent=fmt(t.bill);$('sDiesel').textContent=fmt(t.diesel);$('sPaid').textContent=fmt(t.paid);$('sBalance').textContent=fmt(t.balance);
+$('tripList').innerHTML=db.trips.slice().reverse().map(x=>record(x.vehicle,`${x.date} · ${x.company} · ${x.count} trips · ${x.brass.toFixed(2)} brass`,x.bill,`del('trips',${x.id})`)).join('')||'<p class="muted">No trip entries.</p>';
+$('dieselList').innerHTML=db.diesel.slice().reverse().map(x=>record(x.type,`${x.date} · ${x.company||'Common'} · ${x.vehicle||'Machine'} · ${x.litres} L × ${fmt(x.rate)}`,x.amount,`del('diesel',${x.id})`)).join('')||'<p class="muted">No diesel entries.</p>';
+$('paymentList').innerHTML=db.payments.slice().reverse().map(x=>record(x.company,`${x.date} · ${x.note||'Payment received'}`,x.amount,`del('payments',${x.id})`)).join('')||'<p class="muted">No payments.</p>';
+$('companyList').innerHTML=db.companies.map(x=>`<div class="row">${safe(x)}<span class="pill">Royalty: Company pays</span></div>`).join('')||'<p class="muted">No companies.</p>';
+$('vehicleList').innerHTML=db.vehicles.map(x=>`<div class="row">${safe(x.number)}<span>${x.capacity} Brass</span></div>`).join('')||'<p class="muted">No vehicles.</p>';
+let recent=[...db.trips.map(x=>({d:x.date,t:'Trip · '+x.vehicle,a:x.bill})),...db.diesel.map(x=>({d:x.date,t:x.type,a:x.amount})),...db.payments.map(x=>({d:x.date,t:'Payment · '+x.company,a:x.amount}))].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,6);
+$('recent').innerHTML=recent.map(x=>`<div class="row"><span>${safe(x.d)} · ${safe(x.t)}</span><b>${fmt(x.a)}</b></div>`).join('')||'<p class="muted">No entries yet.</p>';calc()}
+function calc(){$('tripBrassTotal').value=((+$('tripCount').value||0)*(+$('tripBrass').value||0)).toFixed(2);$('tripBill').value=fmt((+$('tripBrassTotal').value)*(+$('tripRate').value||0));$('dieselTotal').value=fmt((+$('dieselLitres').value||0)*(+$('dieselRate').value||0))}
+['tripCount','tripBrass','tripRate','dieselLitres','dieselRate'].forEach(id=>$(id).addEventListener('input',calc));
+function addCompany(){let n=$('newCompany').value.trim();if(!n)return alert('Company name भरें');if(db.companies.includes(n))return alert('Company already exists');db.companies.push(n);$('newCompany').value='';persist()}
+function addVehicle(){let n=$('newVehicle').value.trim().toUpperCase(),c=+$('newCapacity').value;if(!n||c<=0)return alert('Vehicle number और capacity भरें');if(db.vehicles.some(v=>v.number===n))return alert('Vehicle already exists');db.vehicles.push({number:n,capacity:c});$('newVehicle').value='';$('newCapacity').value='';persist()}
+function addTrip(){let company=$('tripCompany').value,vehicle=$('tripVehicle').value,date=$('tripDate').value,count=+$('tripCount').value,per=+$('tripBrass').value,rate=+$('tripRate').value;if(!company||!vehicle||!date||count<=0||per<=0||rate<=0)return alert('सभी Trip details सही भरें');db.trips.push({id:Date.now(),company,vehicle,date,count,brass:count*per,rate,bill:count*per*rate});persist();alert('Trip saved')}
+function toggleDieselVehicle(){$('dieselVehicleBox').style.display=$('dieselType').value==='Hyva Diesel'?'block':'none'}
+function addDiesel(){let type=$('dieselType').value,company=$('dieselCompany').value,vehicle=type==='Hyva Diesel'?$ ('dieselVehicle').value:'',date=$('dieselDate').value,litres=+$('dieselLitres').value,rate=+$('dieselRate').value;if(!date||litres<=0||rate<=0||(type==='Hyva Diesel'&&!vehicle))return alert('Diesel details सही भरें');db.diesel.push({id:Date.now(),type,company,vehicle,date,litres,rate,amount:litres*rate});persist();alert('Diesel saved')}
+function addPayment(){let company=$('payCompany').value,date=$('payDate').value,amount=+$('payAmount').value,note=$('payNote').value;if(!company||!date||amount<=0)return alert('Payment details सही भरें');db.payments.push({id:Date.now(),company,date,amount,note});$('payAmount').value='';$('payNote').value='';persist();alert('Payment saved')}
+function del(type,id){if(confirm('यह entry delete करें?')){db[type]=db[type].filter(x=>x.id!==id);persist()}}
+function renderReports(){let from=$('fromDate').value,to=$('toDate').value,co=$('filterCompany').value;let within=x=>(!from||x.date>=from)&&(!to||x.date<=to);let cs=co?[co]:db.companies;let out='';cs.forEach(c=>{let ts=db.trips.filter(x=>x.company===c&&within(x)),ds=db.diesel.filter(x=>x.company===c&&within(x)),ps=db.payments.filter(x=>x.company===c&&within(x));let brass=ts.reduce((s,x)=>s+x.brass,0),trips=ts.reduce((s,x)=>s+x.count,0),bill=ts.reduce((s,x)=>s+x.bill,0),diesel=ds.reduce((s,x)=>s+x.amount,0),paid=ps.reduce((s,x)=>s+x.amount,0);out+=`<div class="panel"><b>${safe(c)}</b><div class="row"><span>Trips / Brass</span><b>${trips} / ${brass.toFixed(2)}</b></div><div class="row"><span>Billing</span><b>${fmt(bill)}</b></div><div class="row"><span>Diesel allocated to this company</span><b>${fmt(diesel)}</b></div><div class="row"><span>Payment received</span><b>${fmt(paid)}</b></div><div class="row"><span>Balance*</span><b>${fmt(bill-diesel-paid)}</b></div></div>`});let common=db.diesel.filter(x=>!x.company&&within(x)).reduce((s,x)=>s+x.amount,0);if(common)out+=`<div class="panel"><b>Common Machine Diesel (not allocated)</b><div class="row"><span>Common expense</span><b>${fmt(common)}</b></div></div>`;$('reportOut').innerHTML=out||'<p class="muted">No records for selected filter.</p>'}
+function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function backup(){download('kamdhenu-backup.json',JSON.stringify(db,null,2),'application/json')}
+function restore(){let f=$('restoreFile').files[0];if(!f)return alert('Backup file select करें');let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.companies)||!Array.isArray(x.vehicles)||!Array.isArray(x.trips)||!Array.isArray(x.diesel)||!Array.isArray(x.payments))throw 0;db=x;persist();alert('Backup restored')}catch(e){alert('Invalid backup file')}};r.readAsText(f)}
+function clearData(){if(confirm('सारा डेटा हमेशा के लिए मिट जाएगा। जारी रखें?')){db={companies:[],vehicles:[],trips:[],diesel:[],payments:[]};persist()}}
+function exportCSV(){let rows=[['Type','Date','Company','Vehicle/Machine','Trips','Brass','Litres','Rate','Amount']];db.trips.forEach(x=>rows.push(['Trip',x.date,x.company,x.vehicle,x.count,x.brass,'',x.rate,x.bill]));db.diesel.forEach(x=>rows.push([x.type,x.date,x.company||'Common',x.vehicle||'', '', '',x.litres,x.rate,x.amount]));db.payments.forEach(x=>rows.push(['Payment',x.date,x.company,'','','','','',x.amount]));let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');download('kamdhenu-report.csv',csv,'text/csv;charset=utf-8')}
+renderAll();toggleDieselVehicle();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
